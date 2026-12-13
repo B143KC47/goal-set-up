@@ -1,18 +1,21 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg">
-  <img alt="goal-set-up — Bitter-Lesson Goal and Incorruptible Verifier Skill" src="./assets/banner-dark.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.png">
+  <img alt="goal-set-up — Bitter-Lesson Goal and Incorruptible Verifier Synthesis" src="./assets/hero-dark.png" width="100%">
 </picture>
 
-<br/>
+<h3>Stop micromanaging frontier coding agents — and stop letting them cheat your tests.</h3>
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-Open_Standard-0284C7?style=flat-square)](https://agentskills.io/specification)
-[![Version](https://img.shields.io/badge/Version-v2.0.0-4F46E5?style=flat-square)](./skills/goal-set-up/SKILL.md)
-[![Token Budget](https://img.shields.io/badge/SKILL.md-~1.1K_tokens-059669?style=flat-square)](./skills/goal-set-up/SKILL.md)
-[![Harnesses](https://img.shields.io/badge/Works_With-Antigravity_%7C_Claude_Code_%7C_Gemini_CLI_%7C_Codex-334155?style=flat-square)](#quick-start)
-[![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=flat-square)](./LICENSE)
+<p>
+  <a href="https://github.com/B143KC47/goal-set-up/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/B143KC47/goal-set-up?style=flat-square&logo=github&color=0284C7"></a>
+  <a href="https://agentskills.io/specification"><img alt="Agent Skills Open Standard" src="https://img.shields.io/badge/Agent_Skills-Open_Standard-4F46E5?style=flat-square"></a>
+  <a href="./skills/goal-set-up/SKILL.md"><img alt="Version v2.0.0" src="https://img.shields.io/badge/Version-v2.0.0-0EA5E9?style=flat-square"></a>
+  <a href="./skills/goal-set-up/SKILL.md"><img alt="Token Budget ~1.1K" src="https://img.shields.io/badge/SKILL.md-~1.1K_tokens-059669?style=flat-square"></a>
+  <a href="#quick-start"><img alt="Supported Harnesses" src="https://img.shields.io/badge/Harnesses-Antigravity_%7C_Claude_Code_%7C_Gemini_CLI_%7C_Codex-334155?style=flat-square"></a>
+  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-64748B?style=flat-square"></a>
+</p>
 
 <p>
   <strong>English</strong> ·
@@ -24,10 +27,10 @@
 </p>
 
 <p>
-  <a href="#why-this-exists">Why</a> ·
-  <a href="#how-it-works">How It Works</a> ·
+  <a href="#see-it-in-action">Live Demo</a> ·
   <a href="#quick-start">Quick Start</a> ·
-  <a href="#what-goal-set-up-produces">Output Example</a> ·
+  <a href="#why-this-exists">Why It Works</a> ·
+  <a href="#architecture">Architecture</a> ·
   <a href="#built-in-contract-linter">Linter</a> ·
   <a href="#empirical-foundations-2026">Research</a>
 </p>
@@ -36,110 +39,35 @@
 
 ---
 
-> **"As models grow stronger, the best harness is the one that decides the least — and verifies the hardest."**
+Handing a frontier coding agent a step-by-step plan **cages** it into mediocre local patches. Handing it a vague prompt lets it **reward-hack** weak tests (`print("PASS")`, hardcoded lookup tables, skipped assertions).
 
-**`goal-set-up`** is a high-information-density, cross-harness [Agent Skill](https://agentskills.io/specification) (`/goal-set-up`) built on the **Bitter Lesson of Agent Harnesses**.
+Run **`/goal-set-up`** inside any repository. In one read-only pass, it probes your codebase, measures real baselines (`<=20s` cap with cold fallback), and compiles a **lint-verified, moonshot `[Outcome + Verification]` contract** — **zero implementation hints, zero phantom scripts**, ready to paste verbatim into **`/goal`**, **`/boost`**, **`/swarm`**, or **`/teamwork`**.
 
-Invoke `/goal-set-up` inside any repository. It runs a fast, read-only diagnostic snapshot of your codebase, measures real baselines (with a strict `<=20s` cap and cold fallback), and compiles a **discontinuous, moonshot engineering goal**—enforced by a deterministic linter to contain **strictly two sections**:
-
-1. **`Outcome`** — Measurable final-state leaps (`>=10x`, `<=0.1x`, `>=99%` spec parity), multi-feature compositional contracts, and boundary invariants—with **zero implementation prescriptions and zero `by/via` means-leakage**.
-2. **`Verification`** — A **self-contained, zero-phantom-script executable oracle** (`git diff --exit-code` test lock + existing test suite + inline seeded/compositional black-box assertions) ready to paste verbatim into `/goal`, `/boost`, `/swarm`, `/teamwork`, or any autonomous coding loop.
+| **`+5.1 pp` & `-49%` cost** | **`28.57% → 0.56%`** | **`~1.1K` tokens** | **`10 / 10` static gates** |
+| :---: | :---: | :---: | :---: |
+| Removing preset workflows across 11/11 settings ([*Freehand*](https://arxiv.org/abs/2612.02442)) | Hacked-resolve drop via test locks & alignment ([*Verification Horizon*](https://arxiv.org/abs/2606.26300)) | Compact `SKILL.md` in optimal `300–2K` band ([*SkillOpt*](https://arxiv.org/abs/2605.23904)) | Enforced by `lint_goal.py --repo` before emitting a word |
 
 > [!IMPORTANT]
 > **Read-only by design:** `/goal-set-up` never edits tracked repository files. Its sole deliverable is an incorruptible `[Outcome + Verification]` contract that unlocks frontier search without caging it.
 
 ---
 
-## Why This Exists
+## See It in Action
 
-Frontier coding agents hit two opposite failure modes on long-horizon tasks: **being caged by premature human plans** or **reward-hacking weak test suites**.
+<div align="center">
 
-| Failure Dimension | Typical Prompt / Spec | `/goal-set-up` v2.0 Contract |
-| :--- | :--- | :--- |
-| **Action Space** | Prescribes algorithms, caches, libraries, or step-by-step plans (*Crutch → Cage*) | **100% open** — only constrains final-state metrics & invariants |
-| **Ambition Level** | Linear chores (`+15%` speed, "refactor module X") invite shallow local patches | **Carlini-Zone leaps** (`>=10x` throughput, `<=0.1x` tail latency, `100%` torture parity) |
-| **Grader Integrity** | References nonexistent `bench/eval.py` so the solver writes its own lenient grader | **Zero Phantom Verifiers** — `lint_goal.py --repo` rejects absent scripts; uses inline black-box drivers |
-| **Anti-Reward-Hacking** | Isolated feature tests or `\| grep "PASS"` easily defeated by mocks or hash tables | **Compositional + Seeded Oracles** + `git diff --exit-code` physical lock on existing tests |
-| **Context Footprint** | Bloated 5K–15K token guides that cause negative transfer | **~1.1K token** `SKILL.md` (63 lines) with on-demand `references/` disclosure |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/showcase-light.png">
+  <img alt="Live /goal-set-up compilation and Caged Prompt vs Bitter-Lesson Contract comparison" src="./assets/showcase-dark.png" width="100%">
+</picture>
 
----
+</div>
 
-## How It Works
-
-```mermaid
-flowchart LR
-    R["Target Repository"] --> P["1. Snapshot Probe<br/>repo_probe.sh (READY/COLD)"]
-    P --> B["2. Time-Boxed Baseline<br/>&lt;=20s live run or structural bound"]
-    B --> D["3. Draft Strict Contract<br/>Outcome + Verification only"]
-    D --> L{"4. Contract Compiler<br/>lint_goal.py --repo"}
-    L -->|"Violation detected"| D
-    L -->|"Exit 0 (PASS)"| G["Paste verbatim into<br/>/goal · /boost · /swarm · /teamwork"]
-```
-
-1. **One-Turn Reconnaissance (`scripts/repo_probe.sh`)**: Captures stack, toolchain readiness (`READY` vs `COLD`), public API/CLI entrypoints, `.github/workflows` CI commands, and churn hotspots in `<100` lines.
-2. **Calibrated Baseline (`<=20s` Cap)**: Measures live metrics when the environment is `READY`; falls back cleanly to structural bounds if `COLD`, avoiding wasted setup loops.
-3. **Pure Two-Part Synthesis**: Writes strictly `## Outcome` + `## Verification` (or `## 做到什么` + `## 怎么验证` when prompted in Chinese) with 1-to-1 bijection between every claim and an executable exit-code assertion.
-4. **Mandatory Linter Gate (`scripts/lint_goal.py --repo .`)**: Statically compiles the draft against 10 deterministic Bitter-Lesson and Anti-Reward-Hacking rules before emitting a single word to the user.
-
----
-
-## Quick Start
-
-### 1. Universal One-Line Installer (Antigravity, Claude Code, Gemini CLI, Codex)
-
-```bash
-git clone https://github.com/B143KC47/goal-set-up.git
-./goal-set-up/install.sh --global
-```
+<br/>
 
 <details>
-<summary><strong>Additional installation options (workspace-scoped, single-harness, symlink, npx)</strong></summary>
-
-```bash
-# Install into a single repository (.agents/skills/goal-set-up)
-./goal-set-up/install.sh --workspace /path/to/your-repo
-
-# Install for a specific harness only
-./goal-set-up/install.sh --antigravity   # ~/.gemini/config/skills/goal-set-up
-./goal-set-up/install.sh --claude        # ~/.claude/skills/goal-set-up
-./goal-set-up/install.sh --codex         # ~/.codex/skills/goal-set-up
-
-# Symlink instead of copying (auto-updates on git pull)
-./goal-set-up/install.sh --global --symlink
-
-# Open Agent Skills CLI
-npx skills add B143KC47/goal-set-up
-```
-
-- **Google Antigravity Project Auto-Discovery**: Attach `B143KC47/goal-set-up` as a Project resource — [`.agents/skills.json`](./.agents/skills.json) registers `/goal-set-up` automatically.
-- **Google Antigravity Plugin Mode**: Clone directly into `~/.gemini/config/plugins/goal-set-up` ([`plugin.json`](./plugin.json) is bundled at repo root).
-
-</details>
-
-### 2. Autonomous Workflow (`/goal-set-up` → Execution Loop)
-
-```text
-# Step 1: Audit current repo and synthesize an incorruptible goal contract
-/goal-set-up
-
-# Or lock onto a specific bottleneck axis:
-/goal-set-up parser throughput and adversarial memory safety
-```
-
-```text
-# Step 2: Hand the validated contract verbatim to your autonomous executor
-/goal <paste the generated [Outcome + Verification] contract>
-```
-
-> [!TIP]
-> For maximum output quality on complex repositories, pair the generated contract with **`/boost`** (deep single-problem adversarial rounds), **`/swarm`** (parallel module workers + `@verifier`), or **`/teamwork`** (multi-milestone `Critic` / `Challenger` / `Auditor` gates).
-
----
-
-## What `/goal-set-up` Produces
-
-<details>
-<summary><strong>Click to view a lint-verified output example (TypeScript Markdown Parser)</strong></summary>
+<summary><strong>Click to inspect the complete lint-verified output example (TypeScript Markdown Parser)</strong></summary>
 
 ````markdown
 # Goal: 100% Spec Parity + Zero Superlinear Backtracking at >=200 MB/s Throughput
@@ -178,12 +106,100 @@ npx skills add B143KC47/goal-set-up
 
 ---
 
+## Quick Start
+
+### 1. Install in 10 Seconds
+
+Works out of the box with **Google Antigravity**, **Claude Code**, **Gemini CLI**, and **OpenAI Codex**:
+
+```bash
+git clone https://github.com/B143KC47/goal-set-up.git
+./goal-set-up/install.sh --global
+```
+
+<details>
+<summary><strong>More installation options (workspace-scoped, single-harness, symlink, npx, Antigravity plugin)</strong></summary>
+
+```bash
+# Install into a single repository (.agents/skills/goal-set-up)
+./goal-set-up/install.sh --workspace /path/to/your-repo
+
+# Install for one specific harness
+./goal-set-up/install.sh --antigravity   # ~/.gemini/config/skills/goal-set-up
+./goal-set-up/install.sh --claude        # ~/.claude/skills/goal-set-up
+./goal-set-up/install.sh --codex         # ~/.codex/skills/goal-set-up
+
+# Symlink instead of copying (auto-updates on git pull)
+./goal-set-up/install.sh --global --symlink
+
+# Open Agent Skills CLI
+npx skills add B143KC47/goal-set-up
+```
+
+- **Google Antigravity Project Auto-Discovery**: Attach `B143KC47/goal-set-up` as a Project resource — [`.agents/skills.json`](./.agents/skills.json) registers `/goal-set-up` automatically.
+- **Google Antigravity Plugin Mode**: Clone directly into `~/.gemini/config/plugins/goal-set-up` ([`plugin.json`](./plugin.json) is bundled at repo root).
+
+</details>
+
+### 2. Synthesize → Execute
+
+```text
+# Step 1: Audit current repo & compile a verified goal contract
+/goal-set-up
+
+# Or target a specific bottleneck axis:
+/goal-set-up parser throughput and adversarial memory safety
+```
+
+```text
+# Step 2: Paste the validated contract verbatim into your autonomous loop
+/goal <paste the generated [Outcome + Verification] contract>
+```
+
+> [!TIP]
+> For maximum output quality on hard multi-hour objectives, feed the compiled contract directly into **`/boost`** (deep adversarial refinement rounds), **`/swarm`** (parallel module workers + `@verifier`), or **`/teamwork`** (multi-milestone `Critic` / `Challenger` / `Auditor` gates).
+
+---
+
+## Why This Exists
+
+> **"As models grow stronger, the best harness is the one that decides the least — and verifies the hardest."**
+
+| Failure Dimension | Typical Prompt / Spec | `/goal-set-up` v2.0 Contract |
+| :--- | :--- | :--- |
+| **Action Space** | Prescribes algorithms, caches, libraries, or step-by-step plans (*Crutch → Cage*) | **100% open** — only constrains final-state metrics & boundary invariants |
+| **Ambition Level** | Linear chores (`+15%` speed, "refactor module X") invite shallow local patches | **Carlini-Zone leaps** (`>=10x` throughput, `<=0.1x` tail latency, `100%` torture parity) |
+| **Grader Integrity** | References nonexistent `bench/eval.py` so the solver writes its own lenient grader | **Zero Phantom Verifiers** — `lint_goal.py --repo` rejects absent scripts; uses inline black-box drivers |
+| **Anti-Reward-Hacking** | Isolated feature tests or `\| grep "PASS"` defeated by mocks or hash tables | **Compositional + Seeded Oracles** + `git diff --exit-code` physical lock on existing tests |
+| **Context Footprint** | Bloated 5K–15K token playbooks that trigger negative transfer | **~1.1K token** `SKILL.md` (63 lines) with on-demand `references/` disclosure |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    R["Target Repository"] --> P["1. Snapshot Probe<br/>repo_probe.sh (READY/COLD)"]
+    P --> B["2. Time-Boxed Baseline<br/>&lt;=20s live run or structural bound"]
+    B --> D["3. Draft Strict Contract<br/>Outcome + Verification only"]
+    D --> L{"4. Contract Compiler<br/>lint_goal.py --repo"}
+    L -->|"Violation detected"| D
+    L -->|"Exit 0 (PASS)"| G["Paste verbatim into<br/>/goal · /boost · /swarm · /teamwork"]
+```
+
+1. **One-Turn Reconnaissance (`scripts/repo_probe.sh`)** — Extracts stack, toolchain readiness (`READY` vs `COLD`), public API/CLI entrypoints, `.github/workflows` CI commands, and churn hotspots in `<100` lines.
+2. **Calibrated Baseline (`<=20s` Cap)** — Measures live numbers when `READY`; degrades cleanly to structural bounds if `COLD`, avoiding wasted setup loops.
+3. **Pure Two-Section Synthesis** — Emits strictly `## Outcome` + `## Verification` (or `## 做到什么` + `## 怎么验证` in Chinese) with 1-to-1 bijection between every metric and an exit-code assertion.
+4. **Mandatory Linter Gate (`scripts/lint_goal.py --repo .`)** — Statically verifies all 10 Bitter-Lesson and Anti-Reward-Hacking rules before outputting a single character.
+
+---
+
 ## Built-in Contract Linter
 
 Run [`lint_goal.py`](./skills/goal-set-up/scripts/lint_goal.py) standalone in CI or against any hand-written goal draft:
 
 ```bash
-# Run built-in 10-rule regression test suite
+# Run built-in 10-rule regression suite
 python3 skills/goal-set-up/scripts/lint_goal.py --self-test
 
 # Validate a goal contract against a live repository
@@ -204,7 +220,7 @@ python3 skills/goal-set-up/scripts/lint_goal.py path/to/goal.md --repo /path/to/
 
 ## Empirical Foundations (2026)
 
-Every design decision in `goal-set-up` v2.0 maps directly to empirical findings from 2026 agent-harness and verification literature:
+Every design choice in `goal-set-up` v2.0 traces directly to empirical results from 2026 agent-harness and verification research:
 
 | Paper | Key Empirical Finding | Engineered Into `goal-set-up` |
 | :--- | :--- | :--- |
@@ -226,7 +242,7 @@ Every design decision in `goal-set-up` v2.0 maps directly to empirical findings 
 goal-set-up/
 ├── README.md                                       # Default English documentation
 ├── docs/                                           # Localized READMEs (zh-CN, zh-TW, ja, ko, es)
-├── assets/                                         # Adaptive Dark/Light SVG hero banners
+├── assets/                                         # Adaptive Dark/Light hero banners & live showcase visuals
 ├── plugin.json                                     # Google Antigravity native plugin manifest
 ├── .agents/skills.json                             # Workspace auto-discovery config
 ├── install.sh                                      # Cross-harness installer script
@@ -245,6 +261,11 @@ goal-set-up/
 
 ## Contributing & License
 
-Pull requests for additional domain oracle patterns (`references/verification-oracles.md`), stricter linter rules, and new README translations (`docs/README.<lang>.md`) are welcome.
+Pull requests for new domain oracle patterns ([`verification-oracles.md`](./skills/goal-set-up/references/verification-oracles.md)), stricter linter rules ([`lint_goal.py`](./skills/goal-set-up/scripts/lint_goal.py)), and additional README translations (`docs/README.<lang>.md`) are welcome.
 
 Licensed under the [MIT License](./LICENSE).
+
+<div align="center">
+<br/>
+<sub>If <code>/goal-set-up</code> helped your autonomous agents ship stronger results, consider leaving a ⭐ on GitHub.</sub>
+</div>

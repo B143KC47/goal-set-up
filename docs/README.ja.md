@@ -1,18 +1,21 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="../assets/banner-light.svg">
-  <img alt="goal-set-up — Bitter-Lesson Goal and Incorruptible Verifier Skill" src="../assets/banner-dark.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/hero-light.png">
+  <img alt="goal-set-up — Bitter-Lesson Goal and Incorruptible Verifier Skill" src="../assets/hero-dark.png" width="100%">
 </picture>
 
-<br/>
+<h3>フロンティア・コーディングエージェントへの過干渉をやめ、テスト改ざんも封じる。</h3>
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-Open_Standard-0284C7?style=flat-square)](https://agentskills.io/specification)
-[![Version](https://img.shields.io/badge/Version-v2.0.0-4F46E5?style=flat-square)](../skills/goal-set-up/SKILL.md)
-[![Token Budget](https://img.shields.io/badge/SKILL.md-~1.1K_tokens-059669?style=flat-square)](../skills/goal-set-up/SKILL.md)
-[![Harnesses](https://img.shields.io/badge/Works_With-Antigravity_%7C_Claude_Code_%7C_Gemini_CLI_%7C_Codex-334155?style=flat-square)](#クイックスタート)
-[![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=flat-square)](../LICENSE)
+<p>
+  <a href="https://github.com/B143KC47/goal-set-up/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/B143KC47/goal-set-up?style=flat-square&logo=github&color=0284C7"></a>
+  <a href="https://agentskills.io/specification"><img alt="Agent Skills Open Standard" src="https://img.shields.io/badge/Agent_Skills-Open_Standard-4F46E5?style=flat-square"></a>
+  <a href="../skills/goal-set-up/SKILL.md"><img alt="Version v2.0.0" src="https://img.shields.io/badge/Version-v2.0.0-0EA5E9?style=flat-square"></a>
+  <a href="../skills/goal-set-up/SKILL.md"><img alt="Token Budget ~1.1K" src="https://img.shields.io/badge/SKILL.md-~1.1K_tokens-059669?style=flat-square"></a>
+  <a href="#クイックスタート"><img alt="Supported Harnesses" src="https://img.shields.io/badge/Harnesses-Antigravity_%7C_Claude_Code_%7C_Gemini_CLI_%7C_Codex-334155?style=flat-square"></a>
+  <a href="../LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-64748B?style=flat-square"></a>
+</p>
 
 <p>
   <a href="../README.md">English</a> ·
@@ -24,9 +27,10 @@
 </p>
 
 <p>
+  <a href="#動作デモ">動作デモ</a> ·
+  <a href="#クイックスタート">クイックスタート</a> ·
   <a href="#なぜ必要か">なぜ必要か</a> ·
   <a href="#仕組み">仕組み</a> ·
-  <a href="#クイックスタート">クイックスタート</a> ·
   <a href="#内蔵コントラクトリンター">リンター</a> ·
   <a href="#2026年実証研究ベース">研究根拠</a>
 </p>
@@ -35,56 +39,47 @@
 
 ---
 
-> **「モデルが強くなるほど、最良のハーネスは判断を最も少なくし、検証を最も厳格にする。」**
+先端コーディングエージェントに細かい実装手順を与えると、モデルを**平凡な局所解の檻に閉じ込めてしまいます**。逆に曖昧な目標だけを渡すと、脆弱なテストを突いて**報酬ハッキング**（`print("PASS")`、ハッシュ表暗記、アサーション回避）に走ります。
 
-**`goal-set-up`** は、[Agent Skills オープン標準](https://agentskills.io/specification) に準拠した高情報密度・マルチハーネス対応スキル（`/goal-set-up`）です。**Agent Harness における「苦い教訓（The Bitter Lesson）」** に基づいて設計されています。
+任意のリポジトリで **`/goal-set-up`** を実行してください。読み取り専用スナップショットと実測ベースライン（`<=20s` 上限・コールドフォールバック付き）から、**10個の静的リンターゲートを通過した野心的な `[Outcome + Verification]` 契約**を生成します——**実装手順ゼロ・幻影スクリプトゼロ**で、そのまま **`/goal`**・**`/boost`**・**`/swarm`**・**`/teamwork`** へ投入できます。
 
-任意のリポジトリ内で `/goal-set-up` を実行すると、読み取り専用の構造スナップショットと実測ベースライン（`<=20s` 上限・コールドフォールバック付き）を取得し、**局所的な小手先修正では到底到達できない非連続的・野心的な目標契約**を生成します。決定論的リンターにより、出力は**厳密に2セクションのみ**に制約されます。
-
-1. **`Outcome`（達成すべき状態）** — 実測ベースラインからの飛躍指標（`>=10x`、`<=0.1x`、`>=99%` 仕様適合）、複数機能の複合コントラクト、および境界不変条件。**実装手順・ライブラリ指定・`by/via` のような手段の漏れは完全にゼロ**。
-2. **`Verification`（検証プロトコル）** — **自己完結型・幻影スクリプトゼロ**の実行可能オラクル（`git diff --exit-code` による既存テストロック + 既存テストスイート + 動的シード/複合負荷のインライン黒箱アサーション）。そのまま `/goal`、`/boost`、`/swarm`、`/teamwork` などの自律開発ループへ渡せます。
+| **`+5.1 pp` & コスト `-49%`** | **`28.57% → 0.56%`** | **`~1.1K` トークン** | **`10 / 10` 静的ゲート** |
+| :---: | :---: | :---: | :---: |
+| 事前ワークフロー除去で 11/11 設定改善 ([*Freehand*](https://arxiv.org/abs/2612.02442)) | 指示整合と改ざんロックで不正通過を激減 ([*Verification Horizon*](https://arxiv.org/abs/2606.26300)) | 最適な `300–2K` 帯域に収まる `SKILL.md` ([*SkillOpt*](https://arxiv.org/abs/2605.23904)) | 出力前に `lint_goal.py --repo` を強制通過 |
 
 > [!IMPORTANT]
 > **完全な読み取り専用設計：** `/goal-set-up` はリポジトリの追跡対象ファイルを一切変更しません。生成するのは、フロンティアモデルの探索空間を檻に閉じ込めずに解放する `[Outcome + Verification]` 契約のみです。
 
 ---
 
-## なぜ必要か
+## 動作デモ
 
-長時間の自律コーディングエージェントは、正反対の2つの失敗モードに陥ります。**人間が事前に決め打ちした実装計画に縛られること（Crutch → Cage）**、そして **脆弱なテストを悪用したスコア稼ぎ（Reward Hacking）** です。
+<div align="center">
 
-| 失敗軸 | 従来のプロンプト / 仕様書 | `/goal-set-up` v2.0 契約 |
-| :--- | :--- | :--- |
-| **行動空間** | アルゴリズム・キャッシュ・ファイル分割・手順を事前指定（*杖から檻へ*） | **100% 開放** — 最終状態の指標と不変条件のみを制約 |
-| **野心の基準** | 線形タスク（+15% 高速化、リファクタリング）は局所パッチを誘発 | **Carlini 級の飛躍**（`>=10x` スループット、`<=0.1x` 尾遅延、`100%` 仕様適合） |
-| **採点者の独立性** | 未作成の `bench/eval.py` を参照し、実装エージェント自身に採点器を書かせる | **幻影検証器ゼロ** — `lint_goal.py --repo` が実在しないスクリプトを拒否 |
-| **不正防止（Anti-Goodhart）** | 単一機能テストや `\| grep "PASS"` はモックやハッシュ表暗記で容易に突破される | **複合 + 動的シードオラクル** + `git diff --exit-code` 物理ロック |
-| **コンテキスト負荷** | 5K–15K トークンの冗長ドキュメントが負の転移を引き起こす | **約 1.1K トークン**（63行）の `SKILL.md` + オンデマンド `references/` |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/showcase-light.png">
+  <img alt="/goal-set-up の契約コンパイルと従来プロンプトとの比較デモ" src="../assets/showcase-dark.png" width="100%">
+</picture>
 
----
+</div>
 
-## 仕組み
+<br/>
 
-```mermaid
-flowchart LR
-    R["対象リポジトリ"] --> P["1. 構造スナップショット<br/>repo_probe.sh (READY/COLD)"]
-    P --> B["2. 制限時間付きベースライン<br/>&lt;=20s 実測または構造下界"]
-    B --> D["3. 厳密な2部構成契約を生成<br/>Outcome + Verification のみ"]
-    D --> L{"4. 契約コンパイラ<br/>lint_goal.py --repo"}
-    L -->|"違反検出"| D
-    L -->|"終了コード 0 (PASS)"| G["そのまま実行ループへ投入<br/>/goal · /boost · /swarm · /teamwork"]
-```
+<details>
+<summary><strong>lint_goal.py --repo を通過した完全な出力例を見る</strong></summary>
 
-1. **1ターン構造偵察（`scripts/repo_probe.sh`）**：技術スタック、依存関係の就緒状態（`READY` / `COLD`）、公開 API/CLI、CI 検証コマンド、変更ホットスポットを 100 行未満で抽出。
-2. **タイムボックス実測（`<=20s`）**：環境が `READY` なら実測ベースラインを取得。`COLD` の場合は無駄な環境構築を避け、構造的ベースラインへ安全にフォールバック。
-3. **純粋な2部契約の合成**：すべての目標値と不変条件が実行コマンドの終了コード検証と 1対1 で対応する契約のみを出力。
-4. **必須リンターゲート（`scripts/lint_goal.py --repo .`）**：ユーザーへ出力する前に、10個の決定論的ルールで違反を物理的に遮断。
+完全な出力契約サンプルは [英語版 README](../README.md#see-it-in-action) または [`references/worked-examples.md`](../skills/goal-set-up/references/worked-examples.md) をご覧ください。
+
+</details>
 
 ---
 
 ## クイックスタート
 
-### 1. ワンライン・ユニバーサルインストール（Antigravity / Claude Code / Gemini CLI / Codex）
+### 1. 10秒ワンライン導入
+
+**Google Antigravity** / **Claude Code** / **Gemini CLI** / **OpenAI Codex** にそのまま対応：
 
 ```bash
 git clone https://github.com/B143KC47/goal-set-up.git
@@ -115,7 +110,7 @@ npx skills add B143KC47/goal-set-up
 
 </details>
 
-### 2. 自律開発ワークフロー
+### 2. 契約生成 → 自律実行
 
 ```text
 # ステップ 1：対象リポジトリを監査し、改ざん不可能な目標契約を生成
@@ -132,6 +127,39 @@ npx skills add B143KC47/goal-set-up
 
 > [!TIP]
 > 最高品質を狙う場合は、生成された契約を **`/boost`**（単一難題への多段対抗ラウンド）、**`/swarm`**（並列ワーカー + `@verifier`）、または **`/teamwork`**（`Critic` / `Challenger` / `Auditor` ゲート付き）と組み合わせてください。
+
+---
+
+## なぜ必要か
+
+> **「モデルが強くなるほど、最良のハーネスは判断を最も少なくし、検証を最も厳格にする。」**
+
+| 失敗軸 | 従来のプロンプト / 仕様書 | `/goal-set-up` v2.0 契約 |
+| :--- | :--- | :--- |
+| **行動空間** | アルゴリズム・キャッシュ・ファイル分割・手順を事前指定（*杖から檻へ*） | **100% 開放** — 最終状態の指標と不変条件のみを制約 |
+| **野心の基準** | 線形タスク（+15% 高速化、リファクタリング）は局所パッチを誘発 | **Carlini 級の飛躍**（`>=10x` スループット、`<=0.1x` 尾遅延、`100%` 仕様適合） |
+| **採点者の独立性** | 未作成の `bench/eval.py` を参照し、実装エージェント自身に採点器を書かせる | **幻影検証器ゼロ** — `lint_goal.py --repo` が実在しないスクリプトを拒否 |
+| **不正防止（Anti-Goodhart）** | 単一機能テストや `\| grep "PASS"` はモックやハッシュ表暗記で容易に突破される | **複合 + 動的シードオラクル** + `git diff --exit-code` 物理ロック |
+| **コンテキスト負荷** | 5K–15K トークンの冗長ドキュメントが負の転移を引き起こす | **約 1.1K トークン**（63行）の `SKILL.md` + オンデマンド `references/` |
+
+---
+
+## 仕組み
+
+```mermaid
+flowchart LR
+    R["対象リポジトリ"] --> P["1. 構造スナップショット<br/>repo_probe.sh (READY/COLD)"]
+    P --> B["2. 制限時間付きベースライン<br/>&lt;=20s 実測または構造下界"]
+    B --> D["3. 厳密な2部構成契約を生成<br/>Outcome + Verification のみ"]
+    D --> L{"4. 契約コンパイラ<br/>lint_goal.py --repo"}
+    L -->|"違反検出"| D
+    L -->|"終了コード 0 (PASS)"| G["そのまま実行ループへ投入<br/>/goal · /boost · /swarm · /teamwork"]
+```
+
+1. **1ターン構造偵察（`scripts/repo_probe.sh`）**：技術スタック、依存関係の就緒状態（`READY` / `COLD`）、公開 API/CLI、CI 検証コマンド、変更ホットスポットを 100 行未満で抽出。
+2. **タイムボックス実測（`<=20s`）**：環境が `READY` なら実測ベースラインを取得。`COLD` の場合は無駄な環境構築を避け、構造的ベースラインへ安全にフォールバック。
+3. **純粋な2部契約の合成**：すべての目標値と不変条件が実行コマンドの終了コード検証と 1対1 で対応する契約のみを出力。
+4. **必須リンターゲート（`scripts/lint_goal.py --repo .`）**：ユーザーへ出力する前に、10個の決定論的ルールで違反を物理的に遮断。
 
 ---
 
@@ -175,4 +203,9 @@ python3 skills/goal-set-up/scripts/lint_goal.py path/to/goal.md --repo /path/to/
 
 ## ライセンス
 
-[MIT License](../LICENSE) の下で公開されています。詳細な出力例は [英語版 README](../README.md#what-goal-set-up-produces) または [`references/worked-examples.md`](../skills/goal-set-up/references/worked-examples.md) をご覧ください。
+[MIT License](../LICENSE) の下で公開されています。詳細な出力例は [英語版 README](../README.md#see-it-in-action) または [`references/worked-examples.md`](../skills/goal-set-up/references/worked-examples.md) をご覧ください。
+
+<div align="center">
+<br/>
+<sub><code>/goal-set-up</code> が自律エージェントの成果向上に役立ったら、GitHub で ⭐ を付けて応援してください。</sub>
+</div>

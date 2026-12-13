@@ -1,18 +1,21 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="../assets/banner-light.svg">
-  <img alt="goal-set-up — Bitter-Lesson Goal and Incorruptible Verifier Skill" src="../assets/banner-dark.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/hero-light.png">
+  <img alt="goal-set-up — Bitter-Lesson Goal and Incorruptible Verifier Skill" src="../assets/hero-dark.png" width="100%">
 </picture>
 
-<br/>
+<h3>別再微觀管理前沿編碼 Agent——也別再讓它糊弄你的測試。</h3>
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-Open_Standard-0284C7?style=flat-square)](https://agentskills.io/specification)
-[![Version](https://img.shields.io/badge/Version-v2.0.0-4F46E5?style=flat-square)](../skills/goal-set-up/SKILL.md)
-[![Token Budget](https://img.shields.io/badge/SKILL.md-~1.1K_tokens-059669?style=flat-square)](../skills/goal-set-up/SKILL.md)
-[![Harnesses](https://img.shields.io/badge/Works_With-Antigravity_%7C_Claude_Code_%7C_Gemini_CLI_%7C_Codex-334155?style=flat-square)](#快速開始)
-[![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=flat-square)](../LICENSE)
+<p>
+  <a href="https://github.com/B143KC47/goal-set-up/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/B143KC47/goal-set-up?style=flat-square&logo=github&color=0284C7"></a>
+  <a href="https://agentskills.io/specification"><img alt="Agent Skills Open Standard" src="https://img.shields.io/badge/Agent_Skills-Open_Standard-4F46E5?style=flat-square"></a>
+  <a href="../skills/goal-set-up/SKILL.md"><img alt="Version v2.0.0" src="https://img.shields.io/badge/Version-v2.0.0-0EA5E9?style=flat-square"></a>
+  <a href="../skills/goal-set-up/SKILL.md"><img alt="Token Budget ~1.1K" src="https://img.shields.io/badge/SKILL.md-~1.1K_tokens-059669?style=flat-square"></a>
+  <a href="#快速開始"><img alt="Supported Harnesses" src="https://img.shields.io/badge/Harnesses-Antigravity_%7C_Claude_Code_%7C_Gemini_CLI_%7C_Codex-334155?style=flat-square"></a>
+  <a href="../LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-64748B?style=flat-square"></a>
+</p>
 
 <p>
   <a href="../README.md">English</a> ·
@@ -24,10 +27,10 @@
 </p>
 
 <p>
+  <a href="#實戰演示">實戰演示</a> ·
+  <a href="#快速開始">快速開始</a> ·
   <a href="#為什麼需要它">為什麼需要它</a> ·
   <a href="#運作原理">運作原理</a> ·
-  <a href="#快速開始">快速開始</a> ·
-  <a href="#輸出範例">輸出範例</a> ·
   <a href="#內建契約校驗器">契約校驗器</a> ·
   <a href="#2026-實證論文基礎">論文依據</a>
 </p>
@@ -36,23 +39,100 @@
 
 ---
 
-> **「模型越強，最好的 Harness 越該少替模型做決定——同時把驗證做得越嚴格。」**
+將分步實作計畫塞給前沿編碼 Agent，只會把它**關進人類預設的牢籠**；把模糊的目標交給它，它又會透過脆弱測試**投機刷分**（`print("PASS")`、靜態雜湊表硬編碼、略過斷言）。
 
-**`goal-set-up`** 是一個符合 [Agent Skills 開放標準](https://agentskills.io/specification) 的高資訊密度跨平台技能（`/goal-set-up`），建構於 **Agent Harness 的苦澀教訓（Bitter Lesson）** 之上。
+在任意程式碼倉庫輸入 **`/goal-set-up`**。透過一輪唯讀架構探針與限時基線實測（`<=20s` 上限 + 冷啟動退回），它會編譯出一份**通過 10 項靜態門禁驗證的躍遷式 `[Outcome + Verification]` 契約**——**零實作預設、零幽靈腳本**，可直接原樣貼給 **`/goal`**、**`/boost`**、**`/swarm`** 或 **`/teamwork`**。
 
-在任意程式碼倉庫輸入 `/goal-set-up`，它會自動執行一次唯讀架構快照探測，量測真實基線（嚴格 `<=20s` 上限與冷啟動退回），並合成一個**極具野心、難以靠局部修補達成的躍遷目標**——且透過內建確定性 Linter 強制鎖定為**僅包含兩個部分**：
-
-1. **`Outcome` / `做到什麼`**：基於實測基線的終態量化躍遷（`>=10x`、`<=0.1x`、`>=99%` 規範相容）、跨特性組合契約與邊界不變量——**零實作步驟、零架構預設、零 `透過/via` 手段洩漏**。
-2. **`Verification` / `怎麼驗證`**：**自包含、零幽靈腳本**的可執行驗收指令（`git diff --exit-code` 測試樹物理鎖 + 既有測試套件 + 內聯動態種子與跨特性組合黑盒斷言），可直接原樣貼給 `/goal`、`/boost`、`/swarm`、`/teamwork` 或任何長週期自主開發迴圈。
+| **`+5.1 pp` 且成本 `-49%`** | **`28.57% → 0.56%`** | **`~1.1K` tokens** | **`10 / 10` 靜態門禁** |
+| :---: | :---: | :---: | :---: |
+| 移除預設工作流後 11/11 基準全面提升（[*Freehand*](https://arxiv.org/abs/2612.02442)） | 指令-測試對齊與防竄改鎖壓垮作弊率（[*Verification Horizon*](https://arxiv.org/abs/2606.26300)） | 精簡 `SKILL.md` 落在最佳 `300–2K` 區間（[*SkillOpt*](https://arxiv.org/abs/2605.23904)） | 輸出前必須通過 `lint_goal.py --repo` 強校驗 |
 
 > [!IMPORTANT]
 > **嚴格唯讀設計**：`/goal-set-up` 絕不修改倉庫中受追蹤的檔案。它唯一的交付物是一份不可腐蝕的 `[Outcome + Verification]` 契約，讓前沿模型在不受拘束的動作空間中全力搜尋最佳解。
 
 ---
 
+## 實戰演示
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/showcase-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/showcase-light.png">
+  <img alt="/goal-set-up 實時契約編譯與傳統 Prompt 對比演示" src="../assets/showcase-dark.png" width="100%">
+</picture>
+
+</div>
+
+<br/>
+
+<details>
+<summary><strong>點擊檢視通過 lint_goal.py --repo 驗證的完整輸出範例</strong></summary>
+
+請參閱 [英文預設範例](../README.md#see-it-in-action)、[簡體中文 Python 檢索範例](./README.zh-CN.md#实战演示)，或 [`references/worked-examples.md`](../skills/goal-set-up/references/worked-examples.md) 檢視正反對比實例。
+
+</details>
+
+---
+
+## 快速開始
+
+### 1. 10 秒一鍵跨平台安裝
+
+開箱即用，支援 **Google Antigravity**、**Claude Code**、**Gemini CLI** 與 **OpenAI Codex**：
+
+```bash
+git clone https://github.com/B143KC47/goal-set-up.git
+./goal-set-up/install.sh --global
+```
+
+<details>
+<summary><strong>更多安裝選項（工作區限定、單一工具、符號連結、npx、Antigravity 外掛）</strong></summary>
+
+```bash
+# 僅安裝到單一專案倉庫（.agents/skills/goal-set-up）
+./goal-set-up/install.sh --workspace /path/to/your-repo
+
+# 僅安裝至指定工具
+./goal-set-up/install.sh --antigravity   # ~/.gemini/config/skills/goal-set-up
+./goal-set-up/install.sh --claude        # ~/.claude/skills/goal-set-up
+./goal-set-up/install.sh --codex         # ~/.codex/skills/goal-set-up
+
+# 以符號連結安裝（git pull 即自動更新）
+./goal-set-up/install.sh --global --symlink
+
+# Open Agent Skills CLI
+npx skills add B143KC47/goal-set-up
+```
+
+- **Google Antigravity Project 自動探索**：將 `B143KC47/goal-set-up` 關聯至 Project 資源，[`.agents/skills.json`](../.agents/skills.json) 即自動註冊 `/goal-set-up`。
+- **Google Antigravity 外掛模式**：直接複製至 `~/.gemini/config/plugins/goal-set-up`（根目錄已提供 [`plugin.json`](../plugin.json)）。
+
+</details>
+
+### 2. 合成契約 → 自主執行
+
+```text
+# 步驟 1：稽核當前倉庫並產出不可腐蝕的目標契約
+/goal-set-up
+
+# 或鎖定特定瓶頸維度：
+/goal-set-up parser throughput and adversarial memory safety
+```
+
+```text
+# 步驟 2：將驗證通過的契約原樣交給自主執行迴圈
+/goal <貼上生成的純雙段契約>
+```
+
+> [!TIP]
+> 若追求最高輸出品質，可將生成的契約交給 **`/boost`**（單點深度多輪對抗）、**`/swarm`**（多模組並行 + `@verifier`）或 **`/teamwork`**（內建 `Critic` / `Challenger` / `Auditor` 嚴審關卡）。
+
+---
+
 ## 為什麼需要它
 
-長週期自主編碼 Agent 往往落入兩個極端陷阱：**被人類預先寫死的實作計畫框住**，或**利用脆弱測試套件投機刷分（Reward Hacking）**。
+> **「模型越強，最好的 Harness 越該少替模型做決定——同時把驗證做得越嚴格。」**
 
 | 失效維度 | 一般 Prompt / 規格書 | `/goal-set-up` v2.0 契約 |
 | :--- | :--- | :--- |
@@ -80,70 +160,6 @@ flowchart LR
 2. **校準基線（`<=20s` 上限）**：環境 `READY` 時直接實測；若為 `COLD` 則切換至結構基線，避免陷入環境建置泥淖。
 3. **純淨雙段合成**：嚴格僅輸出兩個 `##` 區段，確保每一項終態指標皆與驗收指令中的退出碼斷言 1:1 對應。
 4. **強制門禁校驗（`scripts/lint_goal.py --repo .`）**：輸出前透過 10 條確定性規則靜態審核，通過後方可交付。
-
----
-
-## 快速開始
-
-### 1. 一鍵跨平台安裝（Antigravity、Claude Code、Gemini CLI、Codex）
-
-```bash
-git clone https://github.com/B143KC47/goal-set-up.git
-./goal-set-up/install.sh --global
-```
-
-<details>
-<summary><strong>更多安裝選項（工作區限定、單一工具、符號連結、npx）</strong></summary>
-
-```bash
-# 僅安裝到單一專案倉庫（.agents/skills/goal-set-up）
-./goal-set-up/install.sh --workspace /path/to/your-repo
-
-# 僅安裝至指定工具
-./goal-set-up/install.sh --antigravity   # ~/.gemini/config/skills/goal-set-up
-./goal-set-up/install.sh --claude        # ~/.claude/skills/goal-set-up
-./goal-set-up/install.sh --codex         # ~/.codex/skills/goal-set-up
-
-# 以符號連結安裝（git pull 即自動更新）
-./goal-set-up/install.sh --global --symlink
-
-# Open Agent Skills CLI
-npx skills add B143KC47/goal-set-up
-```
-
-- **Google Antigravity Project 自動探索**：將 `B143KC47/goal-set-up` 關聯至 Project 資源，[`.agents/skills.json`](../.agents/skills.json) 即自動註冊 `/goal-set-up`。
-- **Google Antigravity 外掛模式**：直接複製至 `~/.gemini/config/plugins/goal-set-up`（根目錄已提供 [`plugin.json`](../plugin.json)）。
-
-</details>
-
-### 2. 自主執行工作流
-
-```text
-# 步驟 1：稽核當前倉庫並產出不可腐蝕的目標契約
-/goal-set-up
-
-# 或鎖定特定瓶頸維度：
-/goal-set-up parser throughput and adversarial memory safety
-```
-
-```text
-# 步驟 2：將驗證通過的契約原樣交給自主執行迴圈
-/goal <貼上生成的純雙段契約>
-```
-
-> [!TIP]
-> 若追求最高輸出品質，可將生成的契約交給 **`/boost`**（單點深度多輪對抗）、**`/swarm`**（多模組並行 + `@verifier`）或 **`/teamwork`**（內建 `Critic` / `Challenger` / `Auditor` 嚴審關卡）。
-
----
-
-## 輸出範例
-
-<details>
-<summary><strong>點擊展開通過 lint_goal.py --repo 驗證的輸出範例（TypeScript Markdown 解析器）</strong></summary>
-
-請參閱 [英文預設範例](../README.md#what-goal-set-up-produces) 或 [`references/worked-examples.md`](../skills/goal-set-up/references/worked-examples.md) 檢視中英文雙語正反對比實例。
-
-</details>
 
 ---
 
@@ -188,3 +204,8 @@ python3 skills/goal-set-up/scripts/lint_goal.py path/to/goal.md --repo /path/to/
 ## 授權條款
 
 本專案採用 [MIT License](../LICENSE) 授權。歡迎提交 PR 擴充各領域驗證器模式與更多語言版本。
+
+<div align="center">
+<br/>
+<sub>如果 <code>/goal-set-up</code> 讓你的自主編碼 Agent 跑出更強的成果，歡迎在 GitHub 點一顆 ⭐ 支持！</sub>
+</div>

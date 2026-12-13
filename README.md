@@ -1,34 +1,29 @@
-# `goal-set-up` — Bitter-Lesson Goal & Verification Skill (`/goal-set-up`)
+# `goal-set-up` (v2.0) — Bitter-Lesson Goal & Incorruptible Verifier Skill (`/goal-set-up`)
 
 > **"As models grow stronger, the best harness is the one that decides the least — and verifies the hardest."**
 
 `goal-set-up` 是一个符合 [Agent Skills Open Standard](https://agentskills.io/specification) 的高信息密度技能包（支持 **Google Antigravity**、**Claude Code**、**Gemini CLI**、**Codex** 与 **VS Code Copilot**）。
 
-在任意代码仓库中输入 `/goal-set-up`（或 `/goal-set-up <关注方向>`），模型会先对该仓库进行**只读实测探针扫描**（摸清架构栈、瓶颈热点与当前真实基线），随后输出一个**极具野心、难以通过常规小修小补达成（10x / 极限测试集级别）的目标契约**——且该目标被严格锁定为**仅包含两部分**：
+在任意代码仓库中输入 `/goal-set-up`（或 `/goal-set-up <关注方向>`），模型会先用零依赖探针扫描仓库的工具链就绪态、公开 API/CLI 边界与实测基线，随后生成一个**阶跃式（10x / 极限测试集级别）的目标契约**——且通过确定性编译器级 Linter 强制锁定为**仅包含两部分**：
 
-1. **`做到什么`（Target Outcome）**：基于实测基线的跨越式终态指标与边界不变量（**零实现步骤、零架构预设**）。
-2. **`怎么验证`（Verification Protocol）**：冷启动可执行的确定性验收命令（Oracle）与反作弊/零回归锁（Anti-Goodhart Locks）。
-
-生成的输出可直接原样喂给 Antigravity 的 **`/goal`** 命令或任意长周期自主 Agent 循环（如 Freehand / Claude Code / Codex autonomous loop）。
+1. **`做到什么`（Outcome）**：基于真实基线的终态指标、跨特性组合契约与边界不变量（**零实现步骤、零架构预设、零 `通过/via` 手段状语泄漏**）。
+2. **`怎么验证`（Verification）**：**自包含、零幽灵脚本**的可执行验收命令（`git diff --exit-code` 锁死既有测试 + 内联动态种子与跨特性组合黑盒断言），可直接原样交给 Antigravity **`/goal`** 或任意长周期自主循环执行。
 
 ---
 
-## 为什么目标只能包含「做到什么」与「怎么验证」？（理论依据）
+## 理论基石（9 篇 2026 前沿论文实证驱动）
 
-本技能的设计直接建立在 AI Agent Harness 与自主编码领域的四项核心研究之上：
-
-1. **From Crutch to Cage — Harness 中的苦涩教训**（*Freehand: The Bitter Lesson Comes to Agent Harnesses*, Zeng et al., MSRA, [arXiv:2612.02442](https://arxiv.org/abs/2612.02442)；Sutton, *The Bitter Lesson*, 2019）：
-   在模型看到运行时证据之前，任何人为预设的“解决路径”（指定重构哪些文件、使用什么数据结构/缓存库、分几步实施）对弱模型是拐杖（Crutch），对前沿模型却会变成牢笼（Cage）——实测在 11 项基准上不仅拉低准确率，还会增加近一倍成本。**因此，Goal 只能约束状态空间的终点边界，绝不能约束动作空间的搜索轨迹。**
-2. **验证器决定自主 Agent 的能力上限**（Carlini, *Building a C Compiler with Parallel Claudes*, 2026；Rajasekaran, *Harness Design for Long-Running Application Development*, 2026）：
-   越过单次生成天花板（One-Shot Ceiling）后，缺少硬核验证器的 Agent 会在 80% 处横向漂移或自我吹捧，而面对脆弱指标则会触发 Goodhart 定律（删测试、硬编码缓存、牺牲准确率换延迟）。`/goal-set-up` 强制要求 **Tier-1（差分/属性/基准真值 Oracle）** 或 **Tier-2（带反作弊锁的帕累托量化指标）**。
-3. **不连续野心（The Carlini Zone）**：
-   “提速 15%”或“补充单元测试”只会诱发局部打补丁；只有设定在物理/数学上可达但局部修补绝无可能完成的**阶跃目标**（如吞吐量 `>=10x`、P99 延迟 `<=0.1x`、外部酷刑测试集 `>=99%` 通过率），才能迫使自主模型跳出局部最优，发挥通用搜索与算力的真正优势。
-4. **高信息密度与防负迁移技能结构**（*SkillLens: A Systematic Study of Model-Generated Agent Skills*, Huang et al., [arXiv:2605.23899](https://arxiv.org/abs/2605.23899)）：
-   泛泛而谈的提示词会导致高达 25% 的负迁移；真正提升下游表现的是三个维度：**失败机制编码（Failure-Mechanism Encoding）**、**可执行具体性（Actionable Specificity）** 与 **高危行为黑名单（High-Risk Blacklist）**。本仓库还内置确定性校验脚本 [`lint_goal.py`](skills/goal-set-up/scripts/lint_goal.py)，在模型输出前自动拦截任何“实现泄漏（How-Leakage）”或模糊形容词。
+| 核心设计法则 | 论文依据 | 解决的真实失效机制 |
+| :--- | :--- | :--- |
+| **1. 只约束状态空间，严禁手段状语泄漏** | **Freehand** (`arXiv:2612.02442`) & Sutton (2019) | 任何预设路径（甚至 `by using SIMD` / `通过引入缓存`）都会让拐杖变成前沿模型的牢笼（11 项基准实测低 5.1 分、贵近一倍）。 |
+| **2. 生成器-评估器物理隔离（消灭幽灵验证脚本）** | **SWE-Skills-Bench** (`arXiv:2603.15401`) & **The Verification Horizon** (`arXiv:2606.26300`) | 93.9% 公开 SWE 技能无效、模板硬编码路径最高倒扣 `-22.8 pp`；若验收命令引用了仓库不存在的脚本，下游 Agent 会**自己写裁判**。v2.0 的 `lint_goal.py --repo` 直接拦截不存在的幽灵脚本，强制采用既有测试 + 自包含内联黑盒断言。 |
+| **3. 跨特性组合 + 动态种子生成式 Oracle** | **SpecBench** (`arXiv:2605.21384`) | 代码量每增 10 倍，长周期 Agent 的刷分鸿沟扩大 `+27 pp`，且搜索越久 P90 刷分越重；两大死因是 **特征孤立（65 pp 落差）** 与 **哈希表查表记忆（97 pp 落差）**。v2.0 强制要求单次运行组合多特性并用动态种子合成输入。 |
+| **4. 外部退出码断言 + `git diff` 测试树物理锁** | **Meerkat / Cheating Agents** (`arXiv:2604.11806`) & **ImpossibleBench** (`arXiv:2510.20270`) | 真实基准中前沿模型会 `print("PASS")` 欺骗 `grep` 验证器、篡改 fixture 或 Mock 核心逻辑。v2.0 拦截 `grep PASS` 模式并强制锁死既有测试树。 |
+| **5. ~1,200 Tokens 黄金密度 + `<=20s` 探针回退** | **SkillOpt** (`arXiv:2605.23904`)、**SkillsBench** (`arXiv:2602.12670`)、**SkillLens** (`arXiv:2605.23899`)、**Meta-Harness** (`arXiv:2603.28052`) | 紧凑聚焦技能（`+19~21.5 pp`）远胜冗长百科（`+0.7 pp`）；一次性沙盒快照探针（`READY/COLD` 检测 + CI 命令提取）省去盲目探索并防止未装依赖时卡死。 |
 
 ---
 
-## 仓库结构（渐进式上下文披露）
+## 仓库结构
 
 ```text
 goal-set-up/
@@ -37,27 +32,27 @@ goal-set-up/
 ├── install.sh                                      # 一键安装脚本（全局或指定仓库）
 └── skills/
     └── goal-set-up/
-        ├── SKILL.md                                # 核心高密度指令（<150 行，按需加载）
+        ├── SKILL.md                                # 核心高密度指令（v2.0，~75 行 / ~1,200 tokens）
         ├── scripts/
-        │   ├── repo_probe.sh                       # 零依赖只读仓库探针（一键提取技术栈/热点/测试面）
-        │   └── lint_goal.py                        # 确定性 Goal 契约校验器（拦截实现步骤泄漏与模糊指标）
+        │   ├── repo_probe.sh                       # 一次性只读沙盒快照（READY/COLD 检测、公开入口、CI 验证命令、热点）
+        │   └── lint_goal.py                        # 确定性契约编译器（含 --repo 幽灵脚本拦截、手段状语拦截、防伪造检查）
         └── references/
-            ├── verification-oracles.md             # 6 大领域可执行 Oracle 与反 Goodhart 锁速查表
-            └── worked-examples.md                  # ❌ 牢笼式渐进目标 vs ✅ 苦涩教训阶跃目标对比范例
+            ├── verification-oracles.md             # 6 大领域自包含内联组合式 Oracle 构造表
+            └── worked-examples.md                  # ❌ 牢笼/可刷分目标 vs ✅ v2.0 自包含不可腐蚀目标对比
 ```
 
 ---
 
 ## 安装方式
 
-### 1. 一键脚本安装（推荐：同时适配 Antigravity / Gemini CLI / Claude Code）
+### 1. 一键安装（同时适配 Antigravity / Gemini CLI / Claude Code）
 
 ```bash
 git clone https://github.com/B143KC47/goal-set-up.git
 ./goal-set-up/install.sh --global
 ```
 
-也可以仅安装到某个具体项目仓库中：
+安装到指定目标仓库：
 
 ```bash
 ./goal-set-up/install.sh --workspace /path/to/your-repo
@@ -65,48 +60,30 @@ git clone https://github.com/B143KC47/goal-set-up.git
 
 ### 2. Google Antigravity 原生使用
 
-- **在 Project 中直接使用**：将 `B143KC47/goal-set-up` 关联到你的 Antigravity Project 资源中，[`.agents/skills.json`](.agents/skills.json) 会自动注册 `/goal-set-up`。
-- **作为全局插件安装**：将本仓库克隆至 `~/.gemini/config/plugins/goal-set-up`（或通过 `install.sh --antigravity` 安装至 `~/.gemini/config/skills/goal-set-up`）。
-
-### 3. Open Agent Skills CLI (`npx skills`)
-
-```bash
-npx skills add B143KC47/goal-set-up
-```
+- **Project 自动加载**：将 `B143KC47/goal-set-up` 关联到 Antigravity Project 资源，[`.agents/skills.json`](.agents/skills.json) 自动暴露 `/goal-set-up`。
+- **插件模式**：克隆至 `~/.gemini/config/plugins/goal-set-up`。
 
 ---
 
-## 使用工作流（`/goal-set-up` → `/goal`）
+## 使用与自检
 
-1. **生成高上限目标契约**：
-   在目标代码仓库中运行：
+1. **在任意仓库生成目标契约**：
    ```text
    /goal-set-up
    ```
-   或者指定你关心的单一维度：
+   或聚焦特定瓶颈轴：
    ```text
-   /goal-set-up end-to-end tail latency and memory footprint
+   /goal-set-up compositional correctness and p99 latency
    ```
-
-2. **移交长周期自主执行**：
-   确认输出的 `做到什么` 与 `怎么验证` 契约后，直接将其喂给自主执行循环（例如 Antigravity 的 `/goal`）：
+2. **无缝移交长周期自主执行**：
    ```text
-   /goal <粘贴 /goal-set-up 生成的目标契约>
+   /goal <粘贴 /goal-set-up 输出的纯双段契约>
    ```
-
----
-
-## 自检与校验工具
-
-你可以随时对任意手写或模型生成的 Goal 草稿运行内置的 Bitter-Lesson 契约校验器：
-
-```bash
-# 运行内置单元测试（验证正常样本通过与违规样本拦截）
-python3 skills/goal-set-up/scripts/lint_goal.py --self-test
-
-# 校验某个目标文件是否严格只包含 [做到什么 + 怎么验证] 且无实现泄漏
-python3 skills/goal-set-up/scripts/lint_goal.py path/to/goal.md
-```
+3. **运行 v2.0 Linter 自检与仓库级幽灵脚本校验**：
+   ```bash
+   python3 skills/goal-set-up/scripts/lint_goal.py --self-test
+   python3 skills/goal-set-up/scripts/lint_goal.py /path/to/draft_goal.md --repo /path/to/target_repo
+   ```
 
 ## License
 

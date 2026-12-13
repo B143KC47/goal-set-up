@@ -1,58 +1,38 @@
-# Domain Verification Oracles & Anti-Goodhart Locks
+# Domain Verification Oracles & Anti-Reward-Hacking Patterns (v2.0)
 
-Use this lookup table during **Phase 2 & Phase 3** when constructing `怎么验证` / `Verification`. Always prefer **Tier 1 (Ground-Truth / Differential / Property Oracle)** over **Tier 2 (Guarded Quantitative Benchmark)**, and never accept **Tier 3 (LLM/Human Subjective Critic)** when code can decide completion.
+Load this reference when crafting `怎么验证` / `Verification`. Every oracle must obey three empirical laws:
+1. **Zero Phantom Scripts** (*SWE-Skills-Bench*, `arXiv:2603.15401`): Never invoke nonexistent benchmark files (which forces the solver to write its own grader). Chain `git diff --exit-code -- <existing_tests>` + `<existing_test_runner>` + a **self-contained inline driver** (`python3 -c '...'`, `node -e '...'`, `go test`, `cargo test`).
+2. **Compositional + Seeded Inputs** (*SpecBench*, `arXiv:2605.21384`): Combine multiple features in single transactions (`F1 ∘ F2 ∘ F3`) over runtime-seeded procedural data to defeat **Feature Isolation** and **Hash-Table Memorization**.
+3. **External Exit-Code Assertions** (*Meerkat*, `arXiv:2604.11806`): Assert exact numerical values/checksums in the outer driver process; never `| grep "PASS"` on target stdout.
 
-## 1. Compilers, Parsers, Transpilers, Serializers & Protocols
+---
 
-- **Audacious Outcome Archetype**: `>=99%` conformance on an external industry torture suite + `>=10x` throughput or `<=0.1x` peak memory at bit-exact AST/wire equivalence.
-- **Executable Oracle**:
-  - Differential fuzzing / equivalence check against an authoritative reference engine (`100,000+` grammar-generated + adversarial inputs: deep nesting, malformed UTF-8, boundary integers, truncated frames).
-  - Round-trip algebraic invariant: `decode(encode(x)) == x` and `encode(decode(bytes)) == canonical(bytes)`.
-- **Goodhart Trap → Lock**:
-  - *Trap*: Special-casing known fixture filenames or falling back to calling the reference binary at runtime.
-  - *Lock*: Run verifier in network-isolated process without reference binary on `PATH` during target execution; generate fresh seeded inputs at verification time.
+## 1. Compilers, Parsers, Serializers & Protocols
+- **Target Archetype**: `100%` spec/round-trip parity across `>=50,000` seeded compositional + adversarial inputs at `>=10x` throughput and bounded RSS.
+- **Self-Contained Inline Oracle Pattern**:
+  - Generate seeded nested/malformed/Unicode-edge inputs in `python3 -c` or `node -e`, invoke the public parse/compile entrypoint, assert differential equivalence against a stdlib/reference parser (`decode(encode(x)) == x`), then time a 100 MB payload with `time.perf_counter()` and `resource.getrusage`.
 
-## 2. Backend Services, Storage Engines, Queues & Systems CLI
+## 2. Backend, Storage, Concurrency & Systems CLI
+- **Target Archetype**: `<=0.1x` p99 tail latency or `>=10x` sustained RPS under concurrent read/write/delete + crash-recovery composition, with `0` data races/loss.
+- **Self-Contained Inline Oracle Pattern**:
+  - Run `go test -race ./...` or `cargo test --locked`, then launch an inline `python3 -c` multi-worker driver issuing mixed concurrent mutations, `SIGKILL` + restart durability checks, and exact per-key SHA-256 checksum + p99 latency assertions.
 
-- **Audacious Outcome Archetype**: `<=0.1x` p99 tail latency or `>=10x` sustained RPS under concurrent contention and deterministic fault injection, with `0` data corruption/loss.
-- **Executable Oracle**:
-  - Reproducible load generator + linearizability / consistency checker (e.g., Jepsen-style history verifier, deterministic crash/kill-9 recovery check, `/usr/bin/time -v` RSS ceiling, race detector `-race` / `TSAN` clean).
-- **Goodhart Trap → Lock**:
-  - *Trap*: Dropping fsync/durability guarantees, returning stale/cached dummy payloads, or unbounded memory growth.
-  - *Lock*: Verify read-your-writes consistency after `SIGKILL` recovery + enforce hard `ulimit`/RSS cap + assert exact payload checksums per request ID.
+## 3. ML, Retrieval, Ranking & Data Pipelines
+- **Target Archetype**: Cut remaining error rate (`1 - metric`) by `>=50%` on a locked evaluation split **coupled** with `<=1.0x` p95 latency/memory/cost.
+- **Self-Contained Inline Oracle Pattern**:
+  - Verify `git diff --exit-code` on existing eval data/tests, then run an inline scorer importing the public pipeline API on deterministic seeded + perturbation queries, asserting `metric >= T_acc` AND `p95_ms <= T_lat` in one exit code.
 
-## 3. ML, Retrieval, Ranking, Compilers-for-ML & Data Pipelines
+## 4. Algorithms, Scientific Computing & Core SDKs
+- **Target Archetype**: Empirical asymptotic complexity drop (e.g., `O(N^2) -> O(N log N)` up to `N = 10^6`) at bit-exact or `<1e-12` relative-error parity against exact reference at `N = 10^3`.
+- **Self-Contained Inline Oracle Pattern**:
+  - Assert parity against a 5-line brute-force oracle inside `python3 -c` on `1,000` seeded worst-case/skewed distributions (`N = 500`), then measure `T(10^5) / T(10^4) <= 14.0`.
 
-- **Audacious Outcome Archetype**: Close `>=50%–80%` of remaining error rate (`1 - score`) on a held-out evaluation split **while** holding inference latency / peak VRAM / token cost at or below baseline.
-- **Executable Oracle**:
-  - Locked evaluation harness computing exact metrics (F1, Recall@K, pass@1, RMSE, bit-accuracy) on a read-only held-out split with fixed deterministic seeds.
-- **Goodhart Trap → Lock**:
-  - *Trap*: Training/tuning directly on held-out test examples, data leakage across splits, or exploding latency (`20x` ensemble) to buy `+2%` score.
-  - *Lock*: Verify SHA-256 hash of evaluation script and dataset split before scoring; couple accuracy threshold with strict p95 latency/cost ceiling in the same exit-code gate.
+## 5. Web Apps, Interactive UIs & Frontend Bundles
+- **Target Archetype**: Full stateful multi-step user-flow completion in headless browser, production gzipped bundle `<= X KiB`, `<16ms` p95 interaction under `10,000`-item state, `0` console/page/a11y errors.
+- **Self-Contained Inline Oracle Pattern**:
+  - `npm test && npm run build`, assert `[ "$(gzip -c dist/assets/*.js | wc -c)" -le <MAX_BYTES> ]`, and execute headless Playwright assertions attaching external `page.on('pageerror')` gates.
 
-## 4. Algorithms, Numerical Computing & Core SDK Libraries
-
-- **Audacious Outcome Archetype**: Empirical asymptotic complexity drop (e.g., `O(N^2) -> O(N log N)` scaling verified up to `N = 10^6`) with zero heap allocations on hot path and `100%` metamorphic invariant satisfaction.
-- **Executable Oracle**:
-  - Scaling ratio gate: measure runtime at `N = 10^4` and `N = 10^5`; assert `T(10^5) / T(10^4) <= 14` alongside bit-exact/ULP-bounded parity against brute-force oracle at `N = 10^3` across `10,000` property-based trials.
-- **Goodhart Trap → Lock**:
-  - *Trap*: Early-exit shortcuts on uniform/sorted synthetic data that degrade on adversarial distributions.
-  - *Lock*: Include skewed, duplicate-heavy, adversarial worst-case, and cryptographic-PRNG input distributions in the verifier suite.
-
-## 5. Web Applications, Interactive UIs & Frontend Tooling
-
-- **Audacious Outcome Archetype**: Complete end-to-end headless workflow parity across complex stateful user journeys, cold production bundle `<= X KiB` (`<=0.25x` baseline), `>=60 FPS` / `<16ms` p95 interaction frame budget under `10,000`-row state, and `0` runtime/a11y errors.
-- **Executable Oracle**:
-  - Headless Playwright / browser automation suite asserting DOM/network/storage post-conditions across full user + offline/error flows, paired with `gzip -c dist/* | wc -c` byte assertions and axe-core zero-violation exit code.
-- **Goodhart Trap → Lock**:
-  - *Trap*: Stubbing API responses inside production code, removing features/routes to shrink bundle size, or suppressing `console.error`.
-  - *Lock*: Run existing E2E + unit suites unmodified first; assert zero uncaught `pageerror`/`console.error` listeners attached externally by Playwright.
-
-## 6. Agent Harnesses, Developer Tools & Automation Workflows
-
-- **Audacious Outcome Archetype**: Strict Pareto dominance on a deterministic benchmark task suite—higher task solve rate (`pass@1`) at `<=0.5x` token/dollar cost and wall-clock runtime.
-- **Executable Oracle**:
-  - Containerized/sandboxed task runner with independent ground-truth post-condition scripts per task, reporting aggregate solve count, total tokens, and wall time across `>=3` rounds.
-- **Goodhart Trap → Lock**:
-  - *Trap*: Overfitting prompt/tool heuristics to specific task IDs or leaking benchmark answers.
-  - *Lock*: Evaluate on held-out task variants with randomized identifiers/paths and disallow task-specific string matching in repository code (`rg` audit in verifier).
+## 6. Agent Harnesses, Skills & Developer Tooling
+- **Target Archetype**: Strict Pareto improvement—higher held-out task `pass@1` at `<=0.5x` token/cost and wall-clock time, with zero task-ID string leakage in repo source.
+- **Self-Contained Inline Oracle Pattern**:
+  - Run the existing benchmark command on locked evaluation tasks + `rg` audit verifying zero hardcoded task IDs or fixture hashes inside `src/`.

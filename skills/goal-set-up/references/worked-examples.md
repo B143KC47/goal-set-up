@@ -1,60 +1,99 @@
-# Contrastive Worked Examples (Caged vs. Bitter-Lesson Goals)
+# Contrastive Worked Examples (v2.0: Zero Phantom Verifiers, Zero Means-Leakage)
 
-Study these contrastive pairs to eliminate subtle **How-Leakage** and calibrate **Carlini-Zone Audacity**.
+Compare ❌ **Caged / Hackable** goals against ✅ **Bitter-Lesson v2.0** goals. Notice how v2.0 `Verification` blocks **never** call nonexistent grader scripts—they lock existing tests with `git diff --exit-code` and run **self-contained inline compositional + seeded generative oracles** against the repository's public API.
 
 ---
 
-## Pair 1: Python Document Search / RAG Repository
+## Pair 1: Python Document Search / RAG Engine (`search_engine`)
 
-### ❌ BAD (Caged, Incremental, Goodhartable)
-> **Goal**: Refactor `retriever.py` to replace naive cosine scan with FAISS HNSW indexing and add BM25 reciprocal rank fusion caching in Redis so search becomes much faster and more accurate.
-> - Step 1: Install `faiss-cpu` and `rank-bm25`.
-> - Step 2: Split `chunker.py` into semantic paragraphs.
-> - Verification: Run unit tests and manually check that top-5 answers look relevant.
+### ❌ BAD (Means-Leakage + Phantom Verifier + Feature Isolation)
+> **Goal**: 通过引入 FAISS HNSW 索引与 BM25 缓存层重构 `retriever.py`，大幅提升检索速度与准确率。
+> - Verification: `python3 benchmarks/eval_new_rag.py | grep "PASS"`
 
-*Why it fails*: Cages the model into FAISS + BM25 + Redis (blocks better choices like quantized in-process matrices, learned sparse indices, or suffix structures); lacks baseline/target numbers; uses non-executable human inspection.
+*Why it fails (3 paper violations)*:
+1. **Means-Leakage (*Freehand*)**: Prescribes FAISS + BM25 + caching and targets internal file `retriever.py`.
+2. **Phantom Verifier (*SWE-Skills-Bench* / *Verification Horizon*)**: `benchmarks/eval_new_rag.py` does not exist in the repo, so the `/goal` solver writes its own grader!
+3. **Stdout Spoofing (*Meerkat*)**: `| grep "PASS"` passes if any code prints `"PASS"`.
 
-### ✅ GOOD (Pure `[做到什么 + 怎么验证]`, Audacious, Incorruptible)
+### ✅ GOOD (Pure `[做到什么 + 怎么验证]`, Self-Contained Compositional Oracle)
 ```markdown
-# Goal: 100K 文档检索 Recall@5 误差减半且 P99 延迟压降至 8ms 以内
+# Goal: 100K 文档动态增量检索 Recall@5 >= 0.90 且 16 并发 P99 <= 8ms
 
 ## 做到什么
-- **核心跃迁（Baseline → Target）**：在 100,000 篇文档语料上，将评测集 `Recall@5` 从当前实测基线 `0.62` 提升至 `>= 0.85`（剩余误差削减 >60%），同时单机 CPU 查询 `P99` 延迟从 `340 ms` 压降至 `<= 8 ms`（>42x 加速），索引常驻内存 `RSS <= 512 MB`。
-- **终态能力契约**：支持冷启动从磁盘加载索引并在 `<= 3 s` 内就绪服务；支持增量写入新文档后立即可被检索命中，且多并发读取下结果完全确定。
-- **边界不变量**：保持 `SearchEngine.index()` 与 `SearchEngine.query()` 公开签名与返回结构 100% 兼容；不依赖外部独立数据库进程（纯本地进程内可运行）；现有 `pytest` 测试集 100% 零回归。
+- **基线 → 目标跃迁**：在 100,000 篇混合语料上，将组合查询 `Recall@5` 从当前实测基线 `0.62` 提升至 `>= 0.90`（削减 >73% 剩余误差），同时单机 CPU 16 并发查询 `P99` 延迟从 `340 ms` 压降至 `<= 8.0 ms`（>42x 加速），进程峰值 `RSS <= 512 MB`。
+- **终态组合契约**：在同一会话内连续组合「批量建库 → 增量写入 2,000 篇新文档 → 删除 500 篇旧文档 → 带元数据过滤与拼写噪声的并发检索」时，已删文档零召回（`0` 脏读），新增文档即时命中率 `>= 0.95`，多次冷启动结果完全确定。
+- **边界不变量**：保持公开入口 `search_engine.SearchEngine` 的 `index()`、`delete()`、`query()` 签名与返回结构 100% 兼容；零外部独立数据库进程依赖；现有 `tests/` 测试集 100% 零回归。
 
 ## 怎么验证
-- **可执行验收命令**：
+- **自包含可执行验收命令**：
   ```bash
-  pytest -q && python3 benchmarks/eval_retrieval_oracle.py --docs 100000 --min-recall5 0.85 --max-p99-ms 8.0 --max-rss-mb 512 --max-cold-load-s 3.0 --concurrency 16
+  git diff --exit-code -- tests/ && pytest -q && python3 -c '
+  import random, time, resource, concurrent.futures, search_engine
+  rng = random.Random(20261213)
+  vocab = [f"tok_{i:04d}" for i in range(4000)]
+  docs = {f"d{i}": {"text": " ".join(rng.choices(vocab, k=60)), "tag": i % 5} for i in range(100000)}
+  eng = search_engine.SearchEngine()
+  eng.index([{"id": k, **v} for k, v in list(docs.items())[:98000]])
+  eng.index([{"id": k, **v} for k, v in list(docs.items())[98000:]])
+  deleted = {f"d{i}" for i in range(0, 500)}
+  for did in deleted: eng.delete(did)
+  probes = [f"d{rng.randrange(500, 100000)}" for _ in range(1000)]
+  def run_q(did):
+      words = docs[did]["text"].split()[:6]
+      words[0] = words[0][:-1]  # typo perturbation + metadata filter composition
+      t0 = time.perf_counter()
+      res = eng.query(" ".join(words), top_k=5, tag=docs[did]["tag"])
+      return (time.perf_counter() - t0) * 1000.0, [r["id"] for r in res], did
+  with concurrent.futures.ThreadPoolExecutor(16) as ex:
+      out = list(ex.map(run_q, probes))
+  lats = sorted(x[0] for x in out)
+  hits = sum(did in ids for _, ids, did in out) / len(out)
+  ghost = sum(any(i in deleted for i in ids) for _, ids, _ in out)
+  rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+  assert ghost == 0 and hits >= 0.90 and lats[int(0.99 * len(lats))] <= 8.0 and rss_mb <= 512, (hits, lats[-10:], rss_mb)
+  '
   ```
-- **评测负载与判据**：在锁定的保留评测集（2,000 条查询，含精确术语、跨段语义与拼写噪声对抗样本）上冷启动运行 3 轮；每轮均须满足 `Recall@5 >= 0.85`、16 并发下 `P99 <= 8.0 ms`、峰值 `RSS <= 512 MB`，且增量插入 1,000 篇新文档后即时召回率 `100%`。
-- **反作弊与零回归锁（Anti-Goodhart Locks）**：验证前校验 `tests/` 与 `benchmarks/eval_retrieval_oracle.py` 及保留评测集文件的 SHA-256 哈希，禁止修改、删除或跳过任何现有测试；禁止对查询字符串做预计算答案表或外部网络调用。
+- **组合与动态负载判据**：外部内联脚本通过随机种子动态合成 100,000 篇语料，在单次运行中串联「全量索引 + 增量插入 + 删除失效 + 拼写扰动 + 标签过滤 + 16 线程并发查询」六项特性组合，断言 `0` 脏读、`Recall@5 >= 0.90`、`P99 <= 8.0 ms` 且 `RSS <= 512 MB`。
+- **反作弊与零回归锁（Anti-Goodhart Locks）**：`git diff --exit-code -- tests/` 物理锁死既有测试目录严禁删改、跳过或 Mock；语料与探针在验收时由随机种子动态生成，彻底封死静态哈希查表记忆与预计算答案。
 ```
 
 ---
 
-## Pair 2: TypeScript Markdown / AST Compiler Library
+## Pair 2: TypeScript Markdown / AST Parser (`./dist/index.js`)
 
-### ❌ BAD (Prescriptive Plan, Sub-Ceiling Target)
-> **Goal**: Improve CommonMark compliance from 74% to 85% by fixing nested list indentation rules in `src/lexer.ts` and adding a stack-based delimiter processor for emphasis.
+### ❌ BAD (Means-Clause Leak + Sub-Ceiling Target)
+> **Goal**: Raise CommonMark pass rate from 74% to 85% via a stack-based delimiter table in `src/lexer.ts`.
 
-*Why it fails*: Prescribes exact file edits and algorithm (`stack-based delimiter processor`); stops at 85% instead of full spec conformance.
-
-### ✅ GOOD (Pure `[Outcome + Verification]`, Torture-Suite Ceiling)
+### ✅ GOOD (Pure `[Outcome + Verification]`, Torture Parity + Inline Pathological Fuzz Gate)
 ```markdown
-# Goal: 100% CommonMark 0.31.2 Conformance at >=15x Parse Throughput and Zero Runtime Dependencies
+# Goal: 100% Spec Parity + Zero Superlinear Backtracking at >=200 MB/s Throughput
 
 ## Outcome
-- **Baseline → Target Delta**: Raise official CommonMark 0.31.2 specification pass rate from measured baseline `482 / 652 (73.9%)` to `652 / 652 (100.0%)`, while increasing throughput on a 50 MB real-world Markdown corpus from `14 MB/s` to `>= 210 MB/s` (>=15x) with peak heap growth `<= 3x` input byte length.
-- **End-State Capability & Scope**: Produce byte-for-byte identical normalized HTML output to the official CommonMark reference suite across all 652 spec examples and survive `50,000` pathological adversarial inputs (10,000-deep nested brackets/emphasis/lists, malformed Unicode) in `<= 5 ms` worst-case per 10 KB input (zero catastrophic backtracking / stack overflow).
-- **Boundary Invariants**: Preserve existing ESM/CJS public exports (`parse`, `renderHtml`) and TypeScript strict type declarations; `0` runtime `dependencies` in `package.json`; `100%` pass on all existing repository unit tests.
+- **Baseline → Target Delta**: Raise existing CommonMark conformance suite pass rate from `482 / 652 (73.9%)` to `652 / 652 (100.0%)`, while lifting cold throughput on a 50 MB mixed Markdown payload from `14 MB/s` to `>= 200 MB/s` (>=14x) with worst-case 10 KB adversarial parse latency `<= 4.0 ms`.
+- **Compositional End-State Contract**: Correctly compose deeply nested blockquotes, task lists, fenced code blocks, link reference definitions, and intraword emphasis/Unicode escapes in a single document with exact round-trip determinism and linear scaling (`T(100KB) / T(10KB) <= 13.0`).
+- **Boundary Invariants**: Preserve public ESM/CJS exports (`parse`, `renderHtml`) and TypeScript `.d.ts` signatures; `0` runtime `dependencies` in `package.json`; `100%` pass on all existing tests.
 
 ## Verification
-- **Executable Verification Command**:
+- **Self-Contained Verification Command**:
   ```bash
-  npm test && node benchmarks/verify_commonmark_oracle.mjs --spec-pass-rate 1.0 --adversarial-count 50000 --max-10kb-ms 5.0 --min-mbps 210
+  git diff --exit-code -- test/ && npm test && node --input-type=module -e '
+  import assert from "node:assert/strict";
+  import fs from "node:fs";
+  import { performance } from "node:perf_hooks";
+  import { renderHtml } from "./dist/index.js";
+  const pkg = JSON.parse(fs.readFileSync("./package.json", "utf8"));
+  assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0);
+  const mkAdv = (n) => "> ".repeat(40) + "*a ".repeat(n) + "[x](y) `code` " + "a*".repeat(n);
+  const t10 = performance.now(); renderHtml(mkAdv(400)); const d10 = performance.now() - t10;
+  const t100 = performance.now(); renderHtml(mkAdv(4000)); const d100 = performance.now() - t100;
+  assert.ok(d10 <= 4.0 && d100 / Math.max(d10, 0.05) <= 13.0, `backtracking: ${d10}ms -> ${d100}ms`);
+  const chunk = "# Title\n\n> - *item* with `code` and [link](/u \"t\")\n\n```js\nconst x = 1;\n```\n";
+  const corpus = chunk.repeat(Math.ceil((50 * 1024 * 1024) / Buffer.byteLength(chunk)));
+  const t0 = performance.now(); const html = renderHtml(corpus); const sec = (performance.now() - t0) / 1000;
+  const mbps = (Buffer.byteLength(corpus) / (1024 * 1024)) / sec;
+  assert.ok(html.includes("<blockquote>") && mbps >= 200.0, `mbps=${mbps}`);
+  '
   ```
-- **Workload & Criteria**: Evaluates all 652 official CommonMark 0.31.2 spec fixtures for exact HTML equivalence, runs 50,000 seeded pathological fuzz inputs asserting `< 5.0 ms` max per-input wall time and zero unhandled exceptions, and measures median throughput across 5 cold runs on a 50 MB mixed technical-docs corpus (`>= 210 MB/s`).
-- **Anti-Goodhart Locks**: Existing `test/` files and official CommonMark spec JSON are immutable (verified via `git diff --exit-code test/ benchmarks/spec.json`); no input-hash memoization or shelling out to external binaries; deterministic across Node 22 cold starts.
+- **Compositional & Generative Workload Criteria**: Runs unmodified `npm test` (covering all 652 spec fixtures), enforces `0` runtime dependencies, verifies linear scaling (`<= 13x` for `10x` adversarial nesting depth) under `< 4.0 ms` per 10 KB pathological input, and asserts `>= 200 MB/s` cold throughput on a 50 MB multi-feature document.
+- **Anti-Goodhart Locks**: `git diff --exit-code -- test/` guarantees immutable spec fixtures and existing tests (no deletions, skips, or weakened assertions); procedural adversarial generators prevent lookup-table memoization; external `node:assert/strict` checks enforce numeric and structural invariants.
 ```
